@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Password Maker</title>
+<style>
+body {
+  margin: 20px;
+  background: #eceee9;
+  color: #181a18;
+  font-family: Arial, sans-serif;
+}
+#box {
+  max-width: 540px;
+  margin: 0 auto;
+  background: #ffffff;
+  border: 1px solid #b8beb3;
+  padding: 16px;
+}
+h1 {
+  margin: 0 0 12px 0;
+  font-size: 20px;
+}
+#out {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 10px;
+  font-size: 16px;
+  font-family: monospace;
+  background: #f5f7f3;
+  border: 1px solid #c5cbc0;
+  margin-bottom: 12px;
+}
+.row {
+  margin-bottom: 10px;
+  font-size: 14px;
+}
+label {
+  display: block;
+  margin-bottom: 6px;
+  cursor: pointer;
+}
+input[type="number"] {
+  width: 65px;
+  padding: 4px;
+  font-size: 14px;
+}
+button {
+  padding: 7px 12px;
+  font-size: 14px;
+  margin-right: 6px;
+  background: #1f4730;
+  color: #fff;
+  border: 1px solid #153322;
+  cursor: pointer;
+}
+button:hover {
+  background: #2b5e41;
+}
+#btnCopy {
+  background: #e6ece4;
+  color: #181a18;
+  border-color: #9fa89b;
+}
+#btnCopy:hover {
+  background: #d5dfd2;
+}
+#msg {
+  font-size: 12px;
+  color: #1f4730;
+  margin-top: 8px;
+  min-height: 16px;
+}
+</style>
+</head>
+<body>
+<div id="box">
+  <h1>Password Maker</h1>
+  <input type="text" id="out" readonly>
+
+  <div class="row">
+    Length: <input type="number" id="lenBox" value="14" min="4" max="64">
+  </div>
+
+  <div class="row">
+    <label><input type="checkbox" id="chkLower" checked> Lowercase (a-z)</label>
+    <label><input type="checkbox" id="chkUpper" checked> Uppercase (A-Z)</label>
+    <label><input type="checkbox" id="chkNum" checked> Numbers (0-9)</label>
+    <label><input type="checkbox" id="chkSym"> Symbols (!@#$%)</label>
+  </div>
+
+  <div>
+    <button type="button" id="btnGen">Generate</button>
+    <button type="button" id="btnCopy">Copy</button>
+  </div>
+  <div id="msg"></div>
+</div>
+
+<script>
+var lower = "abcdefghijklmnopqrstuvwxyz";
+var upper = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+var nums = "0123456789";
+var syms = "!@#$%^&*()-_=+";
+
+var out = document.getElementById("out");
+var lenBox = document.getElementById("lenBox");
+var chkLower = document.getElementById("chkLower");
+var chkUpper = document.getElementById("chkUpper");
+var chkNum = document.getElementById("chkNum");
+var chkSym = document.getElementById("chkSym");
+var btnGen = document.getElementById("btnGen");
+var btnCopy = document.getElementById("btnCopy");
+var msg = document.getElementById("msg");
+
+function randAt(str) {
+  var n = Math.floor(Math.random() * str.length);
+  return str.charAt(n);
+}
+
+function makePass() {
+  var pool = "";
+  var pickedSets = [];
+
+  if (chkLower.checked) { pool += lower; pickedSets.push(lower); }
+  if (chkUpper.checked) { pool += upper; pickedSets.push(upper); }
+  if (chkNum.checked) { pool += nums; pickedSets.push(nums); }
+  if (chkSym.checked) { pool += syms; pickedSets.push(syms); }
+
+  if (!pool) {
+    out.value = "";
+    msg.textContent = "Check at least one box.";
+    return;
+  }
+
+  var len = parseInt(lenBox.value, 10);
+  if (isNaN(len) || len < 4) len = 4;
+  if (len > 64) len = 64;
+  lenBox.value = len;
+
+  var list = [];
+  // make sure every checked group shows up at least once
+  for (var i = 0; i < pickedSets.length && list.length < len; i++) {
+    list.push(randAt(pickedSets[i]));
+  }
+  while (list.length < len) {
+    list.push(randAt(pool));
+  }
+
+  // shuffle items
+  for (var i = list.length - 1; i > 0; i--) {
+    var r = Math.floor(Math.random() * (i + 1));
+    var t = list[i];
+    list[i] = list[r];
+    list[r] = t;
+  }
+
+  out.value = list.join("");
+  msg.textContent = "";
+}
+
+btnGen.onclick = makePass;
+
+btnCopy.onclick = function() {
+  if (!out.value) return;
+  out.select();
+  out.setSelectionRange(0, out.value.length);
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(out.value).then(function() {
+      msg.textContent = "Copied.";
+    }, function() {
+      document.execCommand("copy");
+      msg.textContent = "Copied.";
+    });
+  } else {
+    document.execCommand("copy");
+    msg.textContent = "Copied.";
+  }
+};
+
+chkLower.onchange = makePass;
+chkUpper.onchange = makePass;
+chkNum.onchange = makePass;
+chkSym.onchange = makePass;
+lenBox.onchange = makePass;
+
+makePass();
+</script>
+</body>
+</html>
